@@ -1,7 +1,7 @@
 package observer;
 
 public interface Observable {
-    void registerObserver(Observer o);
-    void removeObserver(Observer o);
-    void notifyObservers();
+    void addObserver(Observer observer);
+    void removeObserver(Observer observer);
+    void notifyObservers(double rawDelta, int sign, boolean changed);
 }

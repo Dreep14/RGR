@@ -3,30 +3,42 @@ package controller;
 import model.TemperatureSensor;
 import view.BigThermometerView;
 
+import javax.swing.*;
+
 public class ThermometerController {
+    private static final double INITIAL_TEMP = 20.0;
+
     private final TemperatureSensor model;
     private final BigThermometerView view;
+    private final Timer autoTimer;
 
     public ThermometerController(TemperatureSensor model, BigThermometerView view) {
         this.model = model;
         this.view = view;
+
+        this.model.addObserver(this.view);
+        this.autoTimer = new Timer(1000, e -> this.model.measure());
+
+        initListeners();
     }
 
-    public void init() {
-        // Наблюдатель: View подписывается на Model
-        model.registerObserver(view);
-        view.update(model.getCurrentTemperature());
-    }
+    private void initListeners() {
+        view.addMeasureListener(e -> model.measure());
 
-    public void run(int cycles) {
-        for (int i = 1; i <= cycles; i++) {
-            System.out.println("\n--- Цикл измерения " + i + " ---");
-            model.measure();
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+        view.addAutoToggleListener(e -> {
+            if (autoTimer.isRunning()) {
+                autoTimer.stop();
+                view.setAutoButtonText(false);
+            } else {
+                autoTimer.start();
+                view.setAutoButtonText(true);
             }
-        }
+        });
+
+        view.addResetListener(e -> model.reset(INITIAL_TEMP));
+    }
+
+    public void start() {
+        view.setVisible(true);
     }
 }
